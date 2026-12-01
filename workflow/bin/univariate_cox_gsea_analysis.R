@@ -251,22 +251,74 @@ cat(
 ## Prepare covariates
 #########################
 
-all_covariates <- if (!is.null(COVARIATES)) {
-  COVARIATES[
-    COVARIATES %in% colnames(clinical_indegree)
-  ]
+requested_covariates <- if (
+  !is.null(COVARIATES) && nzchar(trimws(COVARIATES))
+) {
+  unique(trimws(strsplit(COVARIATES, ",")[[1]]))
 } else {
   character(0)
 }
 
+requested_covariates <- requested_covariates[
+  nzchar(requested_covariates)
+]
+
+# Check whether requested covariates exist
+missing_covariates <- setdiff(
+  requested_covariates,
+  colnames(clinical_indegree)
+)
+
+if (length(missing_covariates) > 0) {
+  stop(
+    "Requested covariates not found: ",
+    paste(missing_covariates, collapse = ", "),
+    "\nAvailable clinical columns: ",
+    paste(colnames(clinical_indegree), collapse = ", ")
+  )
+}
+
+all_covariates <- requested_covariates
+
+cat(
+  "Requested covariates:",
+  paste(requested_covariates, collapse = ", "),
+  "\n"
+)
+
 cat(
   "Using covariates:",
-  paste(all_covariates, collapse = ", "),
+  if (length(all_covariates) > 0) {
+    paste(all_covariates, collapse = ", ")
+  } else {
+    "NONE (unadjusted Cox models)"
+  },
   "\n"
 )
 
 clinical_data <- clinical_indegree %>%
   rename(sample_id = geo_accession)
+
+# #########################
+# ## Prepare covariates
+# #########################
+
+# all_covariates <- if (!is.null(COVARIATES)) {
+#   COVARIATES[
+#     COVARIATES %in% colnames(clinical_indegree)
+#   ]
+# } else {
+#   character(0)
+# }
+
+# cat(
+#   "Using covariates:",
+#   paste(all_covariates, collapse = ", "),
+#   "\n"
+# )
+
+# clinical_data <- clinical_indegree %>%
+#   rename(sample_id = geo_accession)
 
 #########################
 ## Run Cox regression
