@@ -8,12 +8,14 @@ results_dir: "results_lung_immuno"
 panda_dir: "panda_input"
 networks_dir: "networks"
 merged_networks_dir: "merged_networks"
-
-datasets: ["SU2C_MARK"]
 prior_dir: "priors"
 
-fgsea_padjust_thresholds: [0.1, 0.05]
-fgsea_es_thresholds: [0.5]
+datasets: ["SU2C_MARK"]
 
-# Should be false because network outputs are already built and stored in the repo.
-build_network_outputs: false
+## Optional pipeline steps (set true to run them instead of providing the files)
+run_network_post_processing: true
+run_network_analysis: true
+
+## Optional analysis settings (defaults shown)
+myc_cnv_sheet: "Table_S8_Gistic_Gene_Events"
+all_models_summary_pathway: "REACTOME_PD_1_SIGNALING"
