@@ -108,9 +108,12 @@ plot_fgsea_results <- function(res_fgsea_filt,
                                width = 10,
                                height = 8,
                                base_size = 11,
-                               low_col = "#2c7bb6",
+                              #  low_col = "#2c7bb6",
+                              #  mid_col = "#f7f7f7",
+                              #  high_col = "#d7191c",
+                               low_col = "#d7191c",# if low means it is enriched in resistance group, resistance is bad, should be red
                                mid_col = "#f7f7f7",
-                               high_col = "#d7191c",
+                               high_col = "#2c7bb6", # if high means it is enchriched in response group, response is good, should be blue
                                midpoint = 0,
                                alpha = 0.9,
                                plot_title = "FGSEA Analysis Results",
@@ -260,6 +263,10 @@ run_network_analysis <- function(net_clean,
                                  response_vector, 
                                  edges, 
                                  covariates) {
+  stopifnot(
+    ncol(net_clean) == length(response_vector),
+    identical(colnames(net_clean), rownames(covariates))
+  )
   # Run the differential expression analysis using limma
   res_net <- run_limma_analysis(
     net_clean, 
@@ -383,12 +390,12 @@ plot_tf_lollipop <- function(
             point_color = "grey20",
             point_stroke = 0.45,
             point_alpha = 0.95,
-            responder_label = "Enriched in responders",
+            responder_label = "Enriched in responders", # blue (good surv, good response)
             non_responder_label = "Enriched in non-responders",
-            non_responder_color = "#2166AC",
-            responder_color = "#B2182B",
-            # responder_color = "#2166AC",
-            # non_responder_color = "#B2182B",
+            # non_responder_color = "#2166AC",
+            # responder_color = "#B2182B",
+            responder_color = "#2166AC", #
+            non_responder_color = "#B2182B",
             other_tf_shape = 21,
             direct_regulator_shape = 24,
             size_min = 2.2,
@@ -553,12 +560,12 @@ plot_fgsea_results_pathway <- function(
         highlight_outline_color = "black",
         highlight_outline_size = 5.6,
         highlight_outline_stroke = 1.5,
-        color_low = "#2166AC",
-        color_mid = "#f7f7f7",
-        color_high = "#B2182B",
-        # color_low = "#B2182B",
+        # color_low = "#2166AC",
         # color_mid = "#f7f7f7",
-        # color_high = "#2166AC",
+        # color_high = "#B2182B",
+        color_low = "#B2182B", # high in non response, should be bad (red)
+        color_mid = "#f7f7f7",
+        color_high = "#2166AC", # high in response, should be good
         color_midpoint = 0,
         color_legend_name = "ES",
         size_legend_name = "|ES|",
