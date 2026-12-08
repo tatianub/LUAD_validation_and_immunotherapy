@@ -103,17 +103,47 @@ edges <- fread(EDGES_FILE)
 
 net <- as.matrix(net)
 colnames(net) <- gsub("-", "\\.", colnames(net))
-## clean network
-net_clean <- net[, colnames(net) %in% clinical_data$sample_id]
+# ## clean network
+# net_clean <- net[, colnames(net) %in% clinical_data$sample_id]
+# colnames(net_clean)
+
+# clinical_data_filt <- 
+#     clinical_data[match(colnames(net_clean), clinical_data$sample_id)]
+
+# stopifnot(all(colnames(net_clean) == clinical_data$sample_id))
+
+# clinical_data_ordered <- clinical_data_filt[
+#     match(colnames(net_clean), clinical_data_filt$sample_id), ]
+
+# covariates <- data.frame(
+#     age = clinical_data_ordered$Patient_Age_at_Diagnosis,
+#     sex = clinical_data_ordered$Patient_Sex,
+#     smoking = clinical_data_ordered$Patient_Smoking_Pack_Years_Harmonized)
+# rownames(covariates) <- clinical_data_ordered$sample_id
+# covariates$age <- as.numeric(covariates$age)
+# covariates$sex <- factor(covariates$sex)
+# covariates$smoking <- as.numeric(covariates$smoking)
+# covariates <- covariates[
+#     !is.na(covariates$age) & !is.na(covariates$sex) & !is.na(covariates$smoking), ]
+# net_clean_covariates <- net_clean[, rownames(covariates)]
+
+# if (!all(colnames(net_clean_covariates) == rownames(covariates))) {
+#     stop(
+#       "Column names of net_clean_covariates do not match ",
+#       "row names of covariates"
+#     )
+#   }
+# response_updated <- clinical_data_filt$response[
+#     match(colnames(net_clean_covariates), clinical_data_filt$sample_id)]
+
+
+## clean network: keep only samples in the filtered clinical data
+net_clean <- net[, colnames(net) %in% clinical_data_filt$sample_id]
 colnames(net_clean)
-
-clinical_data_filt <- 
-    clinical_data[match(colnames(net_clean), clinical_data$sample_id)]
-
-stopifnot(all(colnames(net_clean) == clinical_data$sample_id))
 
 clinical_data_ordered <- clinical_data_filt[
     match(colnames(net_clean), clinical_data_filt$sample_id), ]
+stopifnot(!anyNA(clinical_data_ordered$sample_id))
 
 covariates <- data.frame(
     age = clinical_data_ordered$Patient_Age_at_Diagnosis,
@@ -133,10 +163,9 @@ if (!all(colnames(net_clean_covariates) == rownames(covariates))) {
       "row names of covariates"
     )
   }
-response_updated <- clinical_data_filt$response[
-    match(colnames(net_clean_covariates), clinical_data_filt$sample_id)]
-
-
+response_updated <- clinical_data_ordered$response[
+    match(colnames(net_clean_covariates), clinical_data_ordered$sample_id)]
+    
 res_net <- run_network_analysis(net_clean_covariates, 
                             response_updated, 
                             edges, 
