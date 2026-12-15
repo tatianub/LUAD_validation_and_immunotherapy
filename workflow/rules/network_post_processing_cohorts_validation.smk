@@ -6,6 +6,10 @@
 #   2. Combining sample-specific LIONESS networks
 #   3. Quantile-normalizing the combined networks
 #   4. Creating PANDA network edge files
+#   5. Network analysis: CD274 network, in-degrees, out-degrees, PCA
+#
+# Included only when run_network_post_processing is true. The TCGA_LUAD
+# in-degrees are never computed here: they always come from Zenodo.
 
 ###############################################################################
 
@@ -25,23 +29,6 @@ rule all_network_postprocessing:
             norm=["norm"]
         )
 
-###############################################################################
-# COPY PRECOMPUTED TCGA_LUAD INDEGREES
-###############################################################################
-
-rule copy_TCGA_LUAD_indegrees:
-    input:
-        indegrees = TCGA_LUAD_INDEGREES_RESOURCE
-    output:
-        indegrees = TCGA_LUAD_INDEGREES_FILE
-    message:
-        "Copying precomputed TCGA_LUAD indegrees from resources"
-    shell:
-        """
-        mkdir -p $(dirname {output.indegrees:q})
-        cp {input.indegrees:q} {output.indegrees:q}
-        """
-        
 ###############################################################################
 # 1. CREATE LIONESS SAMPLE MAPPINGS
 ###############################################################################
