@@ -1,5 +1,25 @@
-data/ 
-priors/ 
-figures_lung_immuno/
+# Pipeline inputs (downloaded or provided via Zenodo)
+data/
+priors/
+resources/
+predownloaded_data/
+
+# Network files
 panda_input/
+networks/
+merged_networks/
+
+# Outputs: validation pipeline
+results/
+figures/
+
+# Outputs: SU2C-MARK immunotherapy pipeline
+results_lung_immuno/
+figures_lung_immuno/
+
+# Snakemake
 logs/
+.snakemake/
+
+# Notes
+what_needs_to_be_zenodo.txt
