@@ -6,10 +6,19 @@ data_dir: "data"
 figures_dir: "figures"
 results_dir: "results"
 panda_dir: "panda_input"
-networks_dir: "networks"
-merged_networks_dir: "merged_networks"
+networks_dir: "networks"                 # only needed if the network steps are on
+merged_networks_dir: "merged_networks"   # only needed if the network steps are on
 
 datasets: ["GSE13213",
   "GSE41271", "GSE42127",
   "GSE50081", "GSE37745",
   "GSE30219", "GSE81089"]
+
+## Optional network step (network reconstruction is done outside of Snakemake).
+## true: post-process the LIONESS networks and compute in-/out-degrees;
+## false: download the precomputed in-degrees from Zenodo
+run_network_post_processing: false
+
+## Zenodo record with validation_indegrees.zip (cohorts if run_network_post_processing is false; TCGA_LUAD always)
+## and resources_validation.zip (files for resources/)
+zenodo_base_url: "https://zenodo.org/records/25008285/files"   
