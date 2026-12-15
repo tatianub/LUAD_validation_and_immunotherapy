@@ -34,7 +34,13 @@
 #                               with and without TMB.
 #
 # The PANDA / LIONESS network inference itself is NOT part of this pipeline;
-# The network inference step should is performed separately 
+# the network inference step is performed separately.
+#
+# ZENODO
+#   SU2C_MARK_data.zip (set zenodo_base_url in the config) holds the TF motif
+#   prior and the precomputed network files used when steps 3 and 4 are off:
+#   see workflow/rules/download_precomputed_SU2C_MARK.smk. The Reactome gene
+#   sets are downloaded from MSigDB.
 #
 ###############################################################################
 # USAGE
@@ -50,6 +56,11 @@
 ###############################################################################
 # OPTIONAL STEPS (steps 3 and 4)
 ###############################################################################
+# run_network_post_processing / run_network_analysis in the config. When a
+# step is off, the files it would create are extracted from SU2C_MARK_data.zip
+# on Zenodo instead. Running step 3 needs the LIONESS networks in
+# {networks_dir}/{dataset}/, which are not on Zenodo.
+#
 
 # (The in-degrees are used by the limma and predictive modeling rules; the
 # out-degrees, normalized network and edge file by the immune infiltration
@@ -118,7 +129,7 @@ CLINICAL_FILE_IMMUNO = os.path.join(
     "immune_cohort/clinical_filtered.txt"
 )
 
-# Static input
+# Static input (from SU2C_MARK_data.zip on Zenodo)
 MOTIF_PRIOR_FILE = os.path.join(PRIORS_DIR, "tf_prior_names_fixed.tsv")
 
 ###############################################################################
@@ -258,6 +269,7 @@ MYC_LE_TARGETING_FOUR_PANEL_SUMMARY_FILE = os.path.join(FIGURES_DIR, "{dataset}_
 ###############################################################################
 
 include: "workflow/rules/download_SU2C_MARK.smk"
+include: "workflow/rules/download_precomputed_SU2C_MARK.smk"
 include: "workflow/rules/expression_preprocessing_SU2C_MARK.smk"
 
 if RUN_NETWORK_POST_PROCESSING:
