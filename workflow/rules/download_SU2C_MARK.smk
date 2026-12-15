@@ -19,10 +19,14 @@
 #    DOI:      https://doi.org/10.1038/s41588-023-01355-5
 #    File:     41588_2023_1355_MOESM3_ESM.xlsx
 #
-# ADDITIONAL INPUTS
-#    - clinical_filtered.txt
-#    - tf_prior_names_fixed.tsv
-#    - c2.cp.reactome.v7.1.symbols.gmt
+# 3. MSigDB C2 Reactome gene sets (v7.1)
+#    Source:   MSigDB release folder (not redistributed on Zenodo)
+#    File:     c2.cp.reactome.v7.1.symbols.gmt
+#
+# OTHER INPUTS
+#    - clinical_filtered.txt     created by prepare_SU2C_MARK_clinical
+#    - tf_prior_names_fixed.tsv  and the precomputed network files: Zenodo,
+#                                SU2C_MARK_data.zip (download_precomputed_SU2C_MARK.smk)
 #
 ###############################################################################
 
@@ -34,7 +38,8 @@ rule all_download_su2c_mark:
     input:
         IMMUNE_COHORT_TPM_FILE,
         IMMUNE_INFILTRATION_FILE,
-        CLINICAL_FILE_EXTENDED_IMMUNO
+        CLINICAL_FILE_EXTENDED_IMMUNO,
+        PATHWAY_GMT_FILE
 
 
 ###############################################################################
@@ -199,3 +204,33 @@ rule prepare_SU2C_MARK_clinical:
         """
 
 
+###############################################################################
+# 3. MSigDB C2 REACTOME GENE SETS (v7.1)
+###############################################################################
+# Downloaded from the MSigDB release folder instead of Zenodo, so the file is
+# not redistributed. md5 of the release file: 72d5e219bcade110fd6a0650f18a1093
+
+rule download_reactome_gmt:
+    output:
+        pathway_gmt_file = PATHWAY_GMT_FILE
+    log:
+        "logs/download_reactome_gmt.log"
+    message:
+        "Downloading MSigDB C2 Reactome gene sets (v7.1)"
+    params:
+        url = "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/7.1/c2.cp.reactome.v7.1.symbols.gmt",
+        md5 = "72d5e219bcade110fd6a0650f18a1093"
+    shell:
+        """
+        (
+            set -e
+            mkdir -p $(dirname {output.pathway_gmt_file:q})
+
+            curl -fLSs --retry 3 --connect-timeout 30 {params.url:q} \
+                -o {output.pathway_gmt_file:q}.part
+
+            echo "{params.md5}  {output.pathway_gmt_file}.part" | md5sum -c -
+
+            mv {output.pathway_gmt_file:q}.part {output.pathway_gmt_file:q}
+        ) > {log:q} 2>&1
+        """
