@@ -12,7 +12,7 @@ prior_dir: "priors"
 
 datasets: ["SU2C_MARK"]
 
-## Zenodo record with SU2C_MARK_data.zip (record must be published; empty = provide the files yourself)
+## Zenodo record with SU2C_MARK_data.zip
 zenodo_base_url: "https://zenodo.org/records/25008285/files"
 
 ## Optional pipeline steps (set true to run them instead of providing the files)
